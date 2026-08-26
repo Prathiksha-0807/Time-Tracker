@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Task & Deadline Reminder | Pro Edition</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Google Fonts: Outfit for modern UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Floating Background Ambient Light Orbs -->
+  <div class="ambient-glow orb-1"></div>
+  <div class="ambient-glow orb-2"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="app-wrapper">
+
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav">
+      <div class="nav-brand">
+        <div class="logo-icon">⚡</div>
+        <div>
+          <h2>TaskFlow <span class="badge-pro">PRO 1.1</span></h2>
+          <p class="brand-sub">Smart Task & Deadline Reminder</p>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <!-- Role Selector Switch -->
+        <div class="role-switch-container hidden" id="role-container">
+          <label for="role-select" class="role-label">Mode:</label>
+          <select id="role-select" class="role-select">
+            <option value="Student">🎓 Student Mode</option>
+            <option value="Admin">🛡️ Admin Mode</option>
+          </select>
+        </div>
+
+        <!-- Dark / Light Theme Toggle -->
+        <button id="theme-toggle" class="btn-icon" title="Toggle Theme" aria-label="Toggle Theme">
+          <span id="theme-icon">☀️</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 1. AUTHENTICATION / LOGIN SECTION -->
+    <section id="auth-section" class="glass-card auth-card">
+      <div class="card-header text-center">
+        <div class="auth-icon-badge">🔐</div>
+        <h1>Welcome Back</h1>
+        <p class="text-muted">Sign in with your credentials to manage deadlines & alerts</p>
+      </div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="user-name">Full Name</label>
+          <div class="input-wrapper">
+            <span class="input-icon">👤</span>
+            <input type="text" id="user-name" placeholder="Enter your full name" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="user-email">Email Address</label>
+          <div class="input-wrapper">
+            <span class="input-icon">✉️</span>
+            <input type="email" id="user-email" placeholder="name@domain.edu" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="initial-role">Select Role</label>
+          <div class="input-wrapper">
+            <span class="input-icon"></span>
+            <select id="initial-role">
+              <option value="Student">Student (Personal Dashboard)</option>
+              <option value="Admin">Admin (Full System & Export)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-glow btn-block">
+          Launch Dashboard →
+        </button>
+
+        <button type="button" id="demo-login-btn" class="btn btn-secondary btn-block mt-2">
+          ⚡ Quick Demo Login
+        </button>
+      </form>
+    </section>
+
+    <!-- 2. MAIN DASHBOARD SECTION (Hidden by default) -->
+    <main id="dashboard-section" class="hidden">
+      
+      <!-- User Info & Control Bar -->
+      <section class="glass-card user-profile-bar">
+        <div class="user-meta">
+          <div class="avatar" id="user-avatar">JD</div>
+          <div>
+            <div class="user-title-row">
+              <h3 id="display-user-name">John Doe</h3>
+              <span id="role-badge" class="badge badge-student">Student</span>
+            </div>
+            <p id="display-user-email" class="text-muted">john@example.com</p>
+          </div>
+        </div>
+
+        <div class="user-actions">
+          <button id="export-btn" class="btn btn-secondary btn-sm" title="Export to CSV">
+            📥 Export CSV
+          </button>
+          <button id="logout-btn" class="btn btn-outline-danger btn-sm">
+            Logout
+          </button>
+        </div>
+      </section>
+
+      <!-- Interactive Statistics Metric Tiles -->
+      <section class="stats-grid">
+        <div class="stat-card" data-filter="all">
+          <div class="stat-icon total-icon">📋</div>
+          <div>
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">Total Tasks</div>
+          </div>
+        </div>
+
+        <div class="stat-card" data-filter="Pending">
+          <div class="stat-icon pending-icon">⏳</div>
+          <div>
+            <div class="stat-value" id="stat-pending">0</div>
+            <div class="stat-label">Pending</div>
+          </div>
+        </div>
+
+        <div class="stat-card" data-filter="Completed">
+          <div class="stat-icon completed-icon">✅</div>
+          <div>
+            <div class="stat-value" id="stat-completed">0</div>
+            <div class="stat-label">Completed</div>
+          </div>
+        </div>
+
+        <div class="stat-card" data-filter="Overdue">
+          <div class="stat-icon overdue-icon">🚨</div>
+          <div>
+            <div class="stat-value" id="stat-overdue">0</div>
+            <div class="stat-label">Overdue</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Productivity Progress Bar -->
+      <section class="glass-card progress-card">
+        <div class="progress-info">
+          <span>Completion Rate</span>
+          <strong id="progress-text">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+      </section>
+
+      <!-- Grid: Add Task & Task List -->
+      <div class="dashboard-grid">
+        
+        <!-- Left: Add Task Form Card -->
+        <section class="glass-card add-task-card">
+          <div class="card-header">
+            <h3>✨ Create New Task</h3>
+            <p class="text-muted">Set deadlines, priorities & automated reminders</p>
+          </div>
+
+          <form id="task-form">
+            <div class="form-group">
+              <label for="task-title">Task Title</label>
+              <input type="text" id="task-title" placeholder="e.g., Submit AI Research Paper" required />
+            </div>
+
+            <div class="form-group">
+              <label for="task-desc">Description (Optional)</label>
+              <textarea id="task-desc" rows="3" placeholder="Provide extra details, project links, or notes..."></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="task-deadline">Deadline</label>
+                <input type="datetime-local" id="task-deadline" required />
+              </div>
+
+              <div class="form-group flex-1">
+                <label for="task-reminder">Reminder Alert</label>
+                <input type="datetime-local" id="task-reminder" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="task-priority">Priority Level</label>
+                <select id="task-priority">
+                  <option value="Low">🔵 Low Priority</option>
+                  <option value="Medium" selected>🟠 Medium Priority</option>
+                  <option value="High">🔴 High Priority</option>
+                </select>
+              </div>
+
+              <div class="form-group flex-1">
+                <label for="task-category">Category</label>
+                <select id="task-category">
+                  <option value="Academic">📚 Academic</option>
+                  <option value="Project">💻 Project</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Work">💼 Work</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-glow btn-block">
+              ➕ Add Task to Tracker
+            </button>
+          </form>
+        </section>
+
+        <!-- Right: Task Management & Filter Section -->
+        <section class="glass-card tasks-view-card">
+          <div class="tasks-header">
+            <div>
+              <h3>📌 Your Task Feed</h3>
+              <p class="text-muted" id="task-view-desc">Live countdown & real-time alerts</p>
+            </div>
+
+            <!-- Admin Notice Banner (Only shown in Admin mode) -->
+            <div id="admin-banner" class="admin-notice hidden">
+              🛡️ Admin View: Showing tasks across all system users
+            </div>
+          </div>
+
+          <!-- Search & Filter Toolbar -->
+          <div class="toolbar">
+            <div class="search-box">
+              <span>🔍</span>
+              <input type="text" id="search-input" placeholder="Search tasks by title or category..." />
+            </div>
+
+            <div class="filter-controls">
+              <select id="status-filter" class="filter-dropdown">
+                <option value="all">All Statuses</option>
+                <option value="Pending">Pending Only</option>
+                <option value="Completed">Completed Only</option>
+                <option value="Overdue">Overdue Only</option>
+              </select>
+
+              <select id="sort-select" class="filter-dropdown">
+                <option value="deadline-asc">Deadline: Soonest</option>
+                <option value="deadline-desc">Deadline: Latest</option>
+                <option value="priority">Priority: Highest</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Live Task List Container -->
+          <ul id="task-list" class="task-list">
+            <!-- Dynamically injected via script.js -->
+          </ul>
+
+          <!-- Empty State Graphic -->
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon">🎯</div>
+            <h4>No Tasks Found</h4>
+            <p class="text-muted">You're all caught up or no tasks match your search filter.</p>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>TaskFlow Pro v1.1 • Offline-First Smart Architecture • Firebase & Excel Ready</p>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
